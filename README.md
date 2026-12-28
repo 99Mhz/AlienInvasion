@@ -10,3 +10,5 @@ instlled pygame (2.5.9) using:
 ```bash
 python -m pip install --user pygame-ce
 ```
+
+again?
