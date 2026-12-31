@@ -3,12 +3,21 @@ import pygame
 from settings import Settings
 from ship import Ship
 
+
 class AlienInvasion:
     """Root class to manage game assets and behavior"""
 
     def __init__(self):
         """Initialize the game, and create resourses"""
         pygame.init()
+        pygame.joystick.init()
+
+        if pygame.joystick.get_count() == 0:
+            print("No controller detected.")
+        else:
+            self.pad = pygame.joystick.Joystick(0)
+            print(f"Connected: {self.pad.get_name()}")
+
         pygame.display.set_caption("Alien Invasion")
 
         self.clock = pygame.time.Clock()
@@ -21,10 +30,10 @@ class AlienInvasion:
         """Start the main loop for the game"""
         while self.running:
             self._check_events()
+            self.ship.update()
             self._update_screen()
             self.clock.tick(60)
 
-        # 4. Clean up after the loop finishes
         pygame.quit()
         sys.exit()
 
@@ -33,11 +42,35 @@ class AlienInvasion:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RIGHT:
+                    # Move the ship right
+                    self.ship.moving_right = True
+                if event.key == pygame.K_LEFT:
+                    # Move the ship left
+                    self.ship.moving_left = True
+            
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_RIGHT:
+                    # Move the ship right
+                    self.ship.moving_right = False
+                if event.key == pygame.K_LEFT:
+                    # Move the ship left
+                    self.ship.moving_left = False
 
+            if event.type == pygame.JOYBUTTONDOWN:
+                print(f"Button {event.button} pressed")
+            elif event.type == pygame.JOYAXISMOTION:
+                if event.axis == self.settings.controller_axis_x:
+                    # Left/right: 1 is right, -1 is left, near 0 is released
+                    self.ship.moving_right = event.value > 0.5
+                    self.ship.moving_left = event.value < -0.5
+ 
     def _update_screen(self):
         """Update graphics the game"""
         self.screen.fill(self.settings.bg_color)
         self.ship.blitme()
+
         pygame.display.flip()
 
 
