@@ -22,6 +22,13 @@ class AlienInvasion:
 
         self.clock = pygame.time.Clock()
         self.settings = Settings()
+
+        # full screen
+        #self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        #self.settings.screen_width = self.screen.get_rect().width
+        #self.settings.screen_height = self.screen.get_rect().height
+        
+        # windowed
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         self.ship = Ship(self)
         self.running = True
@@ -41,30 +48,41 @@ class AlienInvasion:
         """Check events in the game"""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                self.running = False
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RIGHT:
-                    # Move the ship right
-                    self.ship.moving_right = True
-                if event.key == pygame.K_LEFT:
-                    # Move the ship left
-                    self.ship.moving_left = True
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_RIGHT:
-                    # Move the ship right
-                    self.ship.moving_right = False
-                if event.key == pygame.K_LEFT:
-                    # Move the ship left
-                    self.ship.moving_left = False
+                self.running = False  
+            elif event.type == pygame.KEYDOWN:
+                self._check_keydown_events(event)
+            elif event.type == pygame.KEYUP:
+                self._check_keyup_events(event)
+            elif event.type in (pygame.JOYBUTTONDOWN, pygame.JOYAXISMOTION):
+                self._check_gamepad_events(event)
 
-            if event.type == pygame.JOYBUTTONDOWN:
-                print(f"Button {event.button} pressed")
-            elif event.type == pygame.JOYAXISMOTION:
-                if event.axis == self.settings.controller_axis_x:
-                    # Left/right: 1 is right, -1 is left, near 0 is released
-                    self.ship.moving_right = event.value > 0.5
-                    self.ship.moving_left = event.value < -0.5
+    def _check_keydown_events(self, event):
+        if event.key == pygame.K_RIGHT:
+            # Move the ship right
+            self.ship.moving_right = True
+        elif event.key == pygame.K_LEFT:
+            # Move the ship left
+            self.ship.moving_left = True
+        elif event.key == pygame.K_q:
+            sys.exit()
+
+    def _check_keyup_events(self, event):
+        if event.key == pygame.K_RIGHT:
+            # Move the ship right
+            self.ship.moving_right = False
+        elif event.key == pygame.K_LEFT:
+            # Move the ship left
+            self.ship.moving_left = False
+
+    def _check_gamepad_events(self, event):
+        if event.type == pygame.JOYBUTTONDOWN: 
+            print(f"Button {event.button} pressed")
+        elif event.type == pygame.JOYAXISMOTION:
+            if event.axis == self.settings.controller_axis_x:
+                # Left/right: 1 is right, -1 is left, near 0 is released
+                self.ship.moving_right = event.value > 0.5
+                self.ship.moving_left = event.value < -0.5
+
  
     def _update_screen(self):
         """Update graphics the game"""
