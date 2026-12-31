@@ -2,6 +2,7 @@ import sys
 import pygame
 from settings import Settings
 from ship import Ship
+from bullet import Bullet
 
 
 class AlienInvasion:
@@ -31,6 +32,7 @@ class AlienInvasion:
         # windowed
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         self.ship = Ship(self)
+        self.bullets = pygame.sprite.Group()
         self.running = True
     
     def run_game(self):
@@ -38,6 +40,7 @@ class AlienInvasion:
         while self.running:
             self._check_events()
             self.ship.update()
+            self._update_bullets()
             self._update_screen()
             self.clock.tick(60)
 
@@ -64,7 +67,9 @@ class AlienInvasion:
             # Move the ship left
             self.ship.moving_left = True
         elif event.key == pygame.K_q:
-            sys.exit()
+            self.running = False
+        elif event.key == pygame.K_SPACE:
+            self._fire_bullet()
 
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT:
@@ -77,16 +82,35 @@ class AlienInvasion:
     def _check_gamepad_events(self, event):
         if event.type == pygame.JOYBUTTONDOWN: 
             print(f"Button {event.button} pressed")
+            if event.button in self.settings.controller_fire_buttons:
+                self._fire_bullet()
         elif event.type == pygame.JOYAXISMOTION:
             if event.axis == self.settings.controller_axis_x:
                 # Left/right: 1 is right, -1 is left, near 0 is released
                 self.ship.moving_right = event.value > 0.5
                 self.ship.moving_left = event.value < -0.5
 
- 
+    def _fire_bullet(self):
+        """ Create a  new bullet and add it to the bullet group """
+        if len(self.bullets) < self.settings.bullets_allowed:
+            new_bullet = Bullet(self)
+            self.bullets.add(new_bullet)
+
+    def _update_bullets(self):
+        """ Update position of bullets and get rid of old bullets """
+        self.bullets.update()
+
+        # get rid of old bullets 
+        for bullet in self.bullets.copy():
+            if bullet.rect.bottom <= 0:
+                self.bullets.remove(bullet)
+
+
     def _update_screen(self):
         """Update graphics the game"""
         self.screen.fill(self.settings.bg_color)
+        for bullet in self.bullets.sprites():
+            bullet.draw() 
         self.ship.blitme()
 
         pygame.display.flip()
